@@ -7,15 +7,16 @@ const upload = require("../middlewares/upload.js");
 const authorize = require("../middlewares/roleMiddleware");
 router.post(
   "/ajouter",
-  upload.single("image"),
+  upload.single("image") /*
   protect,
-  authorize(["admin"]),
+  authorize(["admin"]),*/,
   userController.ajouterUtilisateur,
 );
 router.get(
-  "/",
+  "/"
+  /*
  protect,
-  authorize(["admin"]), userController.listerUtilisateurs,
+  authorize(["admin"]),*/,userController.listerUtilisateurs,
 );
 
 router.get("/profile", protect, (req, res) => {
