@@ -13,12 +13,23 @@ router.post(
   userController.ajouterUtilisateur,
 );
 router.get(
-  "/"
+  "/",
   /*
  protect,
-  authorize(["admin"]),*/,userController.listerUtilisateurs,
+  authorize(["admin"]),*/ userController.listerUtilisateurs,
 );
 
+router.put(
+  "/update/:id",
+  /* protect, authorize("admin"), */
+  upload.single("image"),
+  userController.updateUser,
+);
+router.delete("/delete/:id",/* protect, authorize("admin")*/userController.deleteUser);
+
+
+
+// profile & admin
 router.get("/profile", protect, (req, res) => {
   res.json({ message: "Profil utilisateur", user: req.user });
 });
