@@ -1,8 +1,8 @@
 // controllers/reservationController.js
 const Reservation = require("../models/Reservation");
 
-// Ajouter une réservation
-exports.ajouterReservation = async (req, res) => {
+// Créer une réservation
+exports.createReservation = async (req, res) => {
   try {
     const nouvelReservation = new Reservation(req.body);
     await nouvelReservation.save();
@@ -48,6 +48,7 @@ exports.confirmReservation = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 // ANNULER une réservation
 exports.cancelReservation = async (req, res) => {
   try {
@@ -74,5 +75,43 @@ exports.cancelReservation = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// Récupérer réservations du babysitter connecté
+exports.getMyReservations = async (req, res) => {
+  try {
+    const reservations = await Reservation.find({
+      babySitter: req.user.id,
+    })
+
+      .populate("parent", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json(reservations);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+
+exports.getParentReservations = async (req, res) => {
+  try {
+    const reservations = await Reservation.find({
+      parent: req.user.id,
+    })
+      .populate("babySitter", "name image email")
+      .sort({ createdAt: -1 });
+
+    res.json(reservations);
+
+  } catch (error) {
+
+    res.status(500).json({
+      message: error.message,
+    });
+
   }
 };

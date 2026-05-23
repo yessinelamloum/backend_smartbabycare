@@ -1,40 +1,60 @@
-///// routes/userRoutes.js
 const express = require("express");
+
 const router = express.Router();
+
 const userController = require("../controllers/userController");
+
 const protect = require("../middlewares/authMiddleware");
-const upload = require("../middlewares/upload.js");
+
 const authorize = require("../middlewares/roleMiddleware");
-router.post(
-  "/ajouter",
-  upload.single("image") /*
-  protect,
-  authorize(["admin"]),*/,
-  userController.ajouterUtilisateur,
-);
+
+const upload = require("../middlewares/upload");
+
+// GET USERS
 router.get(
   "/",
-  /*
- protect,
-  authorize(["admin"]),*/ userController.listerUtilisateurs,
+  protect,
+  authorize(["admin"]),
+  userController.listerUtilisateurs,
 );
 
+// CREATE USER
+router.post(
+  "/create",
+  protect,
+  authorize(["admin"]),
+  upload.single("image"),
+  userController.createUser,
+);
+
+// UPDATE USER
 router.put(
   "/update/:id",
-  /* protect, authorize("admin"), */
+  protect,
+  authorize(["admin"]),
   upload.single("image"),
   userController.updateUser,
 );
-router.delete("/delete/:id",/* protect, authorize("admin")*/userController.deleteUser);
 
+// DELETE USER
+router.delete(
+  "/delete/:id",
+  protect,
+  authorize(["admin"]),
+  userController.deleteUser,
+);
 
+// BABYSITTERS
+router.get("/babysitters", userController.getBabySitters);
 
-// profile & admin
-router.get("/profile", protect, (req, res) => {
-  res.json({ message: "Profil utilisateur", user: req.user });
-});
+router.get("/babysitter/:id", userController.getBabysitterById);
 
-router.get("/admin", protect, authorize(["admin"]), (req, res) => {
-  res.json({ message: "Espace administrateur" });
-});
+// PROFILE
+router.put(
+  "/profile/update",
+  protect,
+  upload.single("image"),
+  userController.updateMyProfile,
+);
+
 module.exports = router;
